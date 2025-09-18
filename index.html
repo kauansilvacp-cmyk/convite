@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Convite</title>
+  <style>
+    :root{
+      --bg:#fff7fb;
+      --card:#fff;
+      --accent:#ff6b9a;
+      --text:#2b2b2b;
+      --muted:#777;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    body{
+      display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg),#fff);
+    }
+    .card{
+      width:min(720px,94vw);max-width:720px;padding:40px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);background:var(--card);text-align:center;position:relative;overflow:hidden;
+    }
+    h1{margin:0;font-size:2.25rem;color:var(--text)}
+    p.lead{color:var(--muted);margin-top:8px;margin-bottom:26px}
+
+    .buttons{
+      display:flex;gap:120px;justify-content:center;align-items:center;position:relative;height:110px;
+    }
+
+    button{
+      padding:14px 26px;border-radius:12px;border:0;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.08);transition:transform .18s ease,box-shadow .18s ease;user-select:none;
+    }
+
+    button:active{transform:translateY(2px)}
+
+    .sim{
+      background:linear-gradient(90deg,#7ef0c7,#6bd5ff);color:#073642;min-width:140px;
+    }
+
+    .nao{
+      background:transparent;border:2px solid var(--accent);color:var(--accent);min-width:140px;position:absolute;
+    }
+
+    /* modal */
+    .modal{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);visibility:hidden;opacity:0;transition:opacity .18s ease,visibility .18s ease;z-index:40;
+    }
+    .modal.show{visibility:visible;opacity:1}
+    .modal-card{background:white;padding:28px;border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,0.18);max-width:560px;text-align:center}
+    .heart{font-size:3rem;margin-bottom:8px}
+    .small{color:var(--muted);margin-top:8px}
+
+    /* playful floating hearts */
+    .heart-fly{position:absolute;pointer-events:none;opacity:0;transform:translateY(0) scale(0.6);transition:transform .8s ease,opacity .8s}
+    .heart-fly.show{opacity:1;transform:translateY(-160px) scale(1)}
+
+    @media (max-width:520px){h1{font-size:1.5rem}.card{padding:22px}.buttons{height:100px;gap:60px}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Aceita sair comigo?</h1>
+    <p class="lead">Escolha com carinho — mas cuidado com a resposta "não" 😉</p>
+
+    <div class="buttons" id="buttons">
+      <button class="sim" id="simBtn">Sim</button>
+      <button class="nao" id="naoBtn" aria-label="Não">Não</button>
+    </div>
+
+    <div class="heart-fly" id="h1" style="left:18%;bottom:12%;">💖</div>
+    <div class="heart-fly" id="h2" style="left:52%;bottom:8%;">💘</div>
+    <div class="heart-fly" id="h3" style="left:78%;bottom:18%;">💞</div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="heart">🌹</div>
+      <h2 id="modalTitle">Oba — você disse sim!</h2>
+      <p class="small" id="modalMessage">Que alegria! Mal posso esperar para passar um tempo especial com você. 💕</p>
+      <div style="margin-top:18px;display:flex;gap:12px;justify-content:center">
+        <button id="closeModal" style="padding:10px 16px;border-radius:10px;border:0;background:#f2f2f2;cursor:pointer">Fechar</button>
+        <button id="reset" style="padding:10px 16px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer">Recomeçar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const naoBtn = document.getElementById('naoBtn');
+    const simBtn = document.getElementById('simBtn');
+    const container = document.getElementById('buttons');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+    const reset = document.getElementById('reset');
+    const hearts = [document.getElementById('h1'), document.getElementById('h2'), document.getElementById('h3')];
+
+    // Posiciona inicialmente o botão "Não" bem afastado do "Sim"
+    window.addEventListener('load', ()=>{
+      naoBtn.style.left = '260px';
+      naoBtn.style.top = '50%';
+      naoBtn.style.transform = 'translateY(-50%)';
+    });
+
+    function moveNaoRandom(){
+      const cRect = container.getBoundingClientRect();
+      const bRect = naoBtn.getBoundingClientRect();
+      const maxX = cRect.width - bRect.width - 8;
+      const maxY = cRect.height - bRect.height - 8;
+      const randX = Math.random() * maxX;
+      const randY = Math.random() * maxY;
+      naoBtn.style.left = randX + 'px';
+      naoBtn.style.top = randY + 'px';
+      naoBtn.style.transform = 'translate(0,0)';
+    }
+
+    naoBtn.addEventListener('mouseenter', moveNaoRandom);
+    naoBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      moveNaoRandom();
+    });
+
+    simBtn.addEventListener('click', ()=>{
+      modal.classList.add('show');
+      hearts.forEach(h=>{h.classList.add('show'); setTimeout(()=>h.classList.remove('show'),800);});
+    });
+
+    closeModal.addEventListener('click', ()=> modal.classList.remove('show'));
+    reset.addEventListener('click', ()=> location.reload());
+  </script>
+</body>
+</html>
